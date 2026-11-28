@@ -67,6 +67,8 @@ public class SecurityService {
                     .orElse("");
             // Création du jeton JWT
             // 1. Payload - Contenu du jeton JWT
+            log.info("JWT - Émetteur utilisé pour la génération : [{}]", appName);
+
             JwtClaimsSet payload = JwtClaimsSet.builder()
                     .issuer(appName)
                     .subject(request.username())

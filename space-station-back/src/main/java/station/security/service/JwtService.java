@@ -58,6 +58,7 @@ public class JwtService {
 
     // Ce JwtDecoder permettra de valider les jetons reçus dans les requêtes HTTP, utilisé par le Filter qui se chargera de valider le jeton
     public JwtDecoder jwtDecoder(String issuer) {
+        log.info("JWT - Émetteur attendu pour la validation : [{}]", issuer);
         NimbusJwtDecoder decoder = NimbusJwtDecoder
             .withSecretKey(secretKey)
             .macAlgorithm(MacAlgorithm.HS256) // HmacSHA256
