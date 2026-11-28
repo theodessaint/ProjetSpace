@@ -127,6 +127,7 @@ public class StationSpatialeService {
         
         station.setJoueur(joueur);
         station.setStatut(StatutPartieEnum.EN_COURS);
+        station.setCycle(0);
         
         StationSpatiale stationCree = this.save(station, request);
         log.debug("Station spatiale {} ajoutée !", station.getId());
@@ -136,7 +137,6 @@ public class StationSpatialeService {
         
         // Une partie démarre à 0 astronaute : les 3 premiers arrivent à la fin du tuto
         // (ou si le joueur le passe)
-        stationCree.setCycle(0);
         
         return stationCree;
     }
