@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StationSpatiale } from '../../model/station-spatiale';
-import { StationSpatialeService } from '../../service/station-spatiale-service'; 
+import { StationSpatialeService } from '../../service/station-spatiale-service';
 
 @Component({
   selector: 'app-game-over-page',
@@ -35,7 +35,7 @@ export class GameOverPage implements OnInit {
           return;
         }
         if (station.statut === 'EN_COURS') {
-          this.router.navigate(['/jeu', station.id]);         // partie pas finie : retour au jeu (adapte la route)
+          this.router.navigate(['/game', station.id]);         // partie pas finie : retour au jeu (adapte la route)
           return;
         }
 

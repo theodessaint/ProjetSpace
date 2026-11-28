@@ -35,7 +35,7 @@ export class VictoirePage implements OnInit {
           return;
         }
         if (station.statut === 'EN_COURS') {
-          this.router.navigate(['/jeu', station.id]);         // partie pas finie : retour au jeu (adapte la route)
+          this.router.navigate(['/game', station.id]);         // partie pas finie : retour au jeu (adapte la route)
           return;
         }
 
