@@ -14,7 +14,7 @@ import {
   withXsrfConfiguration
 } from '@angular/common/http';
 
-import { firstValueFrom } from 'rxjs';
+import { catchError, firstValueFrom, of } from 'rxjs';
 
 import { routes } from './app.routes';
 import { jwtHeaderInterceptor } from './interceptor/jwt-header-interceptor';
@@ -42,7 +42,12 @@ export const appConfig: ApplicationConfig = {
       const http = inject(HttpClient);
 
       return firstValueFrom(
-        http.get<void>('/csrf')
+        http.get<void>('/csrf').pipe(
+          catchError(error => {
+            console.error('Impossible de récupérer le jeton CSRF', error);
+            return of(undefined);
+          })
+        )
       );
     })
   ]
