@@ -1,0 +1,47 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Vérification préliminaire') {
+            steps {
+                sh'''
+                                    
+                    echo "=== Images existantes ==="
+                    docker image ls
+                    
+                    echo "=== Conteneurs existants ==="
+                    docker ps -a
+
+                    echo "=== Projets Docker Compose ==="
+                    docker compose ls
+                '''
+            }
+        }
+        stage('Nettoyage des images, containers et compose') {
+            steps {
+                sh '''
+                    docker rm -f space-station-front space-station-back space-station-db space-station-pma || true
+                    docker rmi space-station:angular space-station:boot || true
+
+                    docker compose -p space-station \
+                        -f workspace/station-g3/Docker/docker-compose.yml \
+                        down -v || true
+                '''
+            }
+        }
+        stage('Vérification post-opération') {
+            steps {
+                sh'''
+                    echo "=== Images existantes ==="
+                    docker image ls
+                    
+                    echo "=== Conteneurs existants ==="
+                    docker ps -a
+
+                    echo "=== Projets Docker Compose ==="
+                    docker compose ls
+                '''
+            }
+        }
+    }
+}

@@ -1,0 +1,127 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Vérification container back') {
+            steps {
+                sh 'docker ps -a --filter name=space-station'
+                sh 'docker logs --tail 150 space-station-back'
+            }
+        }
+
+        stage('Vérification container front') {
+            steps {
+                sh 'docker logs --tail 100 space-station-front'
+            }
+        }
+
+        stage('Test MySQL - Connexion locale') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'mysql-g3-credentials',
+                    usernameVariable: 'MYSQL_USER',
+                    passwordVariable: 'MYSQL_PWD'
+                )]) {
+                    sh '''
+                        set +x
+
+                        docker exec \
+                            -e MYSQL_PWD \
+                            mysql-g3 \
+                            mysql \
+                                -h localhost \
+                                -u "$MYSQL_USER" \
+                                -e "SELECT USER(), CURRENT_USER();"
+                    '''
+                }
+            }
+        }
+
+        stage('Test connexion MySQL') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'mysql-g3-credentials',
+                    usernameVariable: 'MYSQL_USER',
+                    passwordVariable: 'MYSQL_PWD'
+                )]) {
+                    sh '''
+                        set +x
+
+                        docker run --rm \
+                            --network space-station-network \
+                            --add-host host.docker.internal:host-gateway \
+                            -e MYSQL_PWD \
+                            mysql:8.4.13 \
+                            mysql \
+                                -h host.docker.internal \
+                                -P 3336 \
+                                -u "$MYSQL_USER" \
+                                --connect-timeout=5 \
+                                -e "SELECT USER(), CURRENT_USER(); SHOW DATABASES;"
+                    '''
+                }
+            }
+        }
+        
+        stage('Diagnostic utilisateurs MySQL') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'mysql-g3-credentials',
+                    usernameVariable: 'MYSQL_USER',
+                    passwordVariable: 'MYSQL_PWD'
+                )]) {
+                    sh '''
+                        set +x
+
+                        docker exec \
+                            -e MYSQL_PWD \
+                            mysql-g3 \
+                            mysql -u "$MYSQL_USER" \
+                            -e "SELECT User, Host, plugin FROM mysql.user;"
+                    '''
+                }
+            }
+        }
+
+        stage('Test de connexion entre Nginx et Spring Boot') {
+            steps {
+                sh 'docker exec space-station-front getent hosts springboot'
+                sh 'docker run --rm \
+                    --network container:space-station-front \
+                    curlimages/curl \
+                    -i --connect-timeout 5 http://springboot:8080/'
+            }
+        }
+
+        stage('Vérification des réseaux Docker') {
+            steps {
+                sh '''
+                    docker inspect space-station-back \
+                    --format '{{json .NetworkSettings.Networks}}'
+                    docker inspect space-station-front \
+                    --format '{{json .NetworkSettings.Networks}}'
+                    '''
+            }
+        }
+        
+        stage('Diagnostic CSRF') {
+            steps {
+                sh '''
+                    docker logs --since 30m --timestamps space-station-back
+                '''
+            }
+        }
+
+        stage('Test endpoint CSRF') {
+            steps {
+                sh '''
+                    docker run --rm \
+                        --network space-station-network \
+                        curlimages/curl \
+                        -i --max-time 10 \
+                        http://springboot:8080/csrf
+                '''
+            }
+        }
+    }
+}
